@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Langur Burja - Game Room</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            grid-template-rows: auto 1fr;
+            height: 100vh;
+            grid-template-areas: 
+                "header header"
+                "main sidebar";
+        }
+        .user-header {
+            grid-area: header;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+        }
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        .room-info {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #username {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        #userBalance {
+            font-size: 14px;
+        }
+        #roomName {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        #roomCode {
+            font-size: 14px;
+        }
+        .header-buttons button {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .header-buttons button:hover {
+            background-color: #d32f2f;
+        }
+        .game-container {
+            grid-area: main;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .sidebar {
+            grid-area: sidebar;
+            background-color: #fff;
+            border-left: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+        .players-panel {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .player-list {
+            margin-top: 10px;
+        }
+        .player-item {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 5px;
+        }
+        .player-item.self {
+            background-color: #e8f5e9;
+        }
+        .player-name {
+            font-weight: bold;
+            margin-left: 8px;
+        }
+        .chat-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+        }
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 10px;
+        }
+        .chat-input {
+            display: flex;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px 0 0 4px;
+        }
+        .chat-input button {
+            padding: 8px 15px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 0 4px 4px 0;
+            cursor: pointer;
+        }
+        .message {
+            margin-bottom: 8px;
+            padding: 8px;
+            border-radius: 4px;
+            max-width: 80%;
+        }
+        .message.self {
+            background-color: #e3f2fd;
+            align-self: flex-end;
+            margin-left: auto;
+        }
+        .message.other {
+            background-color: #f5f5f5;
+            align-self: flex-start;
+        }
+        .message-sender {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 3px;
+        }
+        .message-text {
+            word-break: break-word;
+        }
+        .game-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .die {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            background-color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .die:hover {
+            transform: scale(1.1);
+        }
+        .betting-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .betting-tile {
+            position: relative;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            background-color: #f9f9f9;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .betting-tile:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .betting-tile.selected {
+            border-color: #2196F3;
+            background-color: #e3f2fd;
+        }
+        .symbol-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .symbol-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .bet-input {
+            width: 80px;
+            padding: 5px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .roll-btn {
+            background-color: #ff9800;
+        }
+        .roll-btn:hover {
+            background-color: #f57c00;
+        }
+        .bet-btn {
+            background-color: #9c27b0;
+        }
+        .bet-btn:hover {
+            background-color: #7b1fa2;
+        }
+        .new-game-btn {
+            background-color: #2196F3;
+        }
+        .new-game-btn:hover {
+            background-color: #0b7dda;
+        }
+        .bet-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+        .bets-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bet-chip {
+            background-color: #2196F3;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .win {
+            color: green;
+            font-weight: bold;
+        }
+        .lose {
+            color: red;
+        }
+        .counts {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .count-item {
+            text-align: center;
+            padding: 5px 10px;
+            background-color: #eee;
+            border-radius: 4px;
+            margin: 5px;
+            min-width: 80px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .loading:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+        .dice-animation {
+            animation: roll 0.5s ease;
+        }
+        @keyframes roll {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .multi-bet-results {
+            margin-top: 15px;
+        }
+        .multi-bet-result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .multi-bet-result-item:last-child {
+            border-bottom: none;
+        }
+        .system-message {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            margin: 8px 0;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="user-header">
+        <div class="user-info">
+            <span id="username">Loading...</span>
+            <span id="userBalance">Balance: Loading...</span>
+        </div>
+        <div class="room-info">
+            <span id="roomName">Loading room...</span>
+            <span id="roomCode"></span>
+        </div>
+        <div class="header-buttons">
+            <button id="leaveRoomBtn">Leave Room</button>
+        </div>
+    </div>
+    
+    <div class="game-container">
+        <div class="game-content">
+            <div class="dice-container" id="diceContainer">
+                <!-- Dice will be dynamically added here -->
+            </div>
+            
+            <div class="betting-board" id="bettingBoard">
+                <!-- Betting tiles will be added here -->
+            </div>
+            
+            <div class="bet-summary" id="betSummary">
+                <div>
+                    <span>Total Bet: <strong id="totalBetAmount">0.00</strong></span>
+                </div>
+                <div class="bets-container" id="betsContainer">
+                    <!-- Active bets will be shown here -->
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="rollDiceBtn" class="roll-btn">Roll Dice</button>
+                <button id="placeBetBtn" class="bet-btn">Place Bets</button>
+                <button id="newGameBtn" class="new-game-btn">New Game</button>
+            </div>
+            
+            <div class="loading" id="loading">Rolling dice</div>
+            
+            <div class="results" id="results" style="display: none;">
+                <h3>Results</h3>
+                <div id="betResult"></div>
+                <div class="counts" id="symbolCounts">
+                    <!-- Symbol counts will be added here -->
+                </div>
+                <div class="multi-bet-results" id="multiBetResults">
+                    <!-- Multiple bet results will be shown here -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="sidebar">
+        <div class="players-panel">
+            <h3>Players</h3>
+            <div class="player-list" id="playerList">
+                <!-- Players will be dynamically added here -->
+            </div>
+        </div>
+        <div class="chat-panel">
+            <h3>Chat</h3>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Chat messages will be dynamically added here -->
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInput" placeholder="Type a message...">
+                <button id="sendMessageBtn">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API endpoint
+        const API_BASE_URL = 'http://localhost:8000/api';
+        
+        // Get room code from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const roomCode = urlParams.get('room');
+        
+        if (!roomCode) {
+            window.location.href = '/rooms.html';
+        }
+        
+        // WebSocket connection
+        let socket = null;
+        
+        // Game state
+        let gameState = {
+            gameId: null,
+            roomData: null,
+            userBalance: 0,
+            bets: {},  // Will store symbol -> amount mappings
+            userId: null,
+            username: null
+        };
+        
+        // Symbol emojis/icons for visual representation
+        const symbolIcons = {
+            'Heart': '❤️',
+            'Spade': '♠️',
+            'Diamond': '♦️',
+            'Club': '♣️',
+            'Flag': '🚩',
+            'Face': '👑'
+        };
+        
+        // DOM elements
+        const usernameEl = document.getElementById('username');
+        const userBalanceEl = document.getElementById('userBalance');
+        const roomNameEl = document.getElementById('roomName');
+        const roomCodeEl = document.getElementById('roomCode');
+        const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+        const diceContainerEl = document.getElementById('diceContainer');
+        const bettingBoardEl = document.getElementById('bettingBoard');
+        const betSummaryEl = document.getElementById('betSummary');
+        const totalBetAmountEl = document.getElementById('totalBetAmount');
+        const betsContainerEl = document.getElementById('betsContainer');
+        const placeBetBtn = document.getElementById('placeBetBtn');
+        const rollDiceBtn = document.getElementById('rollDiceBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const loadingEl = document.getElementById('loading');
+        const resultsEl = document.getElementById('results');
+        const betResultEl = document.getElementById('betResult');
+        const symbolCountsEl = document.getElementById('symbolCounts');
+        const multiBetResultsEl = document.getElementById('multiBetResults');
+        const playerListEl = document.getElementById('playerList');
+        const chatMessagesEl = document.getElementById('chatMessages');
+        const chatInputEl = document.getElementById('chatInput');
+        const sendMessageBtn = document.getElementById('sendMessageBtn');
+        
+        // First, check if user is logged in
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            initRoom();
+        };
+        
+        // Fetch with authentication
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            
+            if (!options.headers) {
+                options.headers = {};
+            }
+            
+            if (token) {
+                options.headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            try {
+                const response = await fetch(url, options);
+                
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    throw new Error('Session expired. Please login again.');
+                }
+                
+                return response;
+            } catch (error) {
+                console.error(`Error fetching ${url}:`, error);
+                throw error;
+            }
+        }
+        
+        // Initialize the room
+        async function initRoom() {
+            try {
+                // Get user info
+                const userData = await getUserInfo();
+                if (!userData) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                gameState.userId = userData.id;
+                gameState.username = userData.username;
+                gameState.userBalance = userData.balance;
+                
+                usernameEl.textContent = userData.username;
+                userBalanceEl.textContent = `Balance: ${userData.balance.toFixed(2)}`;
+                
+                // Join the room
+                const roomData = await joinRoom(roomCode);
+                gameState.roomData = roomData;
+                
+                roomNameEl.textContent = roomData.name;
+                roomCodeEl.textContent = `Code: ${roomData.code}`;
+                
+                // Connect to WebSocket
+                connectWebSocket();
+                
+                // Fetch symbols and create betting board
+                const symbolsResponse = await fetchWithAuth(`${API_BASE_URL}/symbols`);
+                if (symbolsResponse.ok) {
+                    const symbolsData = await symbolsResponse.json();
+                    createBettingBoard(symbolsData.symbols);
+                }
+                
+                // Start a new game
+                await startNewGame();
+                
+            } catch (error) {
+                console.error('Error initializing room:', error);
+                alert('Failed to join the room. Redirecting to rooms page.');
+                window.location.href = '/rooms.html';
+            }
+        }
+        
+        // Get user info
+        async function getUserInfo() {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/user/me`);
+                if (!response.ok) {
+                    throw new Error('Failed to get user info');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error getting user info:', error);
+                return null;
+            }
+        }
+        
+        // Join the room
+        async function joinRoom(roomCode) {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/room/rooms/join`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        room_code: roomCode
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to join room');
+                }
+                
+                return await response.json();
+                
+            } catch (error) {
+                console.error('Error joining room:', error);
+                throw error;
+            }
+        }
+        
+        // Connect to WebSocket
+        function connectWebSocket() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                console.error('No token found, cannot connect to WebSocket');
+                return;
+            }
+            
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${wsProtocol}//${window.location.host}/api/room/ws/room/${roomCode}?token=${token}`;
+            
+            socket = new WebSocket(wsUrl);
+            
+            socket.onopen = function() {
+                console.log('WebSocket connection established');
+                addSystemMessage('Connected to the game room.');
+                
+                // Update player list with initial data
+                updatePlayerList(gameState.roomData.players);
+            };
+            
+            socket.onmessage = function(event) {
+                const message = JSON.parse(event.data);
+                handleWebSocketMessage(message);
+            };
+            
+            socket.onclose = function() {
+                console.log('WebSocket connection closed');
+                addSystemMessage('Disconnected from the game room.');
+                
+                // Try to reconnect after a delay
+                setTimeout(connectWebSocket, 3000);
+            };
+            
+            socket.onerror = function(error) {
+                console.error('WebSocket error:', error);
+            };
+        }
+        
+        // Handle WebSocket messages
+        function handleWebSocketMessage(message) {
+            const messageType = message.type;
+            
+            switch (messageType) {
+                case 'player_joined':
+                    handlePlayerJoined(message.data);
+                    break;
+                case 'player_left':
+                    handlePlayerLeft(message.data);
+                    break;
+                case 'chat':
+                    handleChatMessage(message.data);
+                    break;
+                case 'game_action':
+                    handleGameAction(message.data);
+                    break;
+                default:
+                    console.log('Unknown message type:', messageType);
+            }
+        }
+        
+        // Handle player joined event
+        function handlePlayerJoined(data) {
+            updatePlayerList(data.players);
+            
+            const newPlayer = data

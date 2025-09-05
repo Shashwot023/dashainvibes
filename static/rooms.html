@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Langur Burja - Game Rooms</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+        }
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        #username {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        #userBalance {
+            font-size: 14px;
+        }
+        .header-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        button {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #logoutBtn {
+            background-color: #f44336;
+        }
+        #logoutBtn:hover {
+            background-color: #d32f2f;
+        }
+        #createRoomBtn {
+            background-color: #2196F3;
+        }
+        #createRoomBtn:hover {
+            background-color: #0b7dda;
+        }
+        .room-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .room-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .room-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .room-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .room-name {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .room-details {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .room-players {
+            margin: 10px 0;
+        }
+        .player-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 5px;
+        }
+        .player-item {
+            background-color: #e8f5e9;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+        .room-actions {
+            margin-top: 10px;
+        }
+        .join-btn {
+            width: 100%;
+            padding: 8px;
+            background-color: #4CAF50;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 8px;
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover {
+            color: black;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+        .tab.active {
+            border-color: #4CAF50;
+            font-weight: bold;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .join-room-form {
+            display: flex;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        .join-room-form input {
+            flex: 1;
+        }
+        .no-rooms-message {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="user-header">
+        <div class="user-info">
+            <span id="username">Loading...</span>
+            <span id="userBalance">Balance: Loading...</span>
+        </div>
+        <div class="header-buttons">
+            <button id="createRoomBtn">Create Room</button>
+            <button id="logoutBtn">Logout</button>
+        </div>
+    </div>
+
+    <h1>Langur Burja Game Rooms</h1>
+    
+    <div class="join-room-form">
+        <input type="text" id="roomCodeInput" placeholder="Enter Room Code">
+        <button id="joinRoomBtn">Join Room</button>
+    </div>
+    
+    <div class="room-container">
+        <div class="tabs">
+            <div class="tab active" data-tab="myRooms">My Rooms</div>
+            <div class="tab" data-tab="allRooms">All Rooms</div>
+        </div>
+        
+        <div id="myRoomsContent" class="tab-content active">
+            <div id="myRoomsList" class="room-list">
+                <!-- My rooms will be displayed here -->
+            </div>
+        </div>
+        
+        <div id="allRoomsContent" class="tab-content">
+            <div id="allRoomsList" class="room-list">
+                <!-- All active rooms will be displayed here -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Create Room Modal -->
+    <div id="createRoomModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Create New Room</h2>
+            <form id="createRoomForm">
+                <div class="form-group">
+                    <label for="roomName">Room Name</label>
+                    <input type="text" id="roomName" required>
+                </div>
+                <div class="form-group">
+                    <label for="maxPlayers">Max Players</label>
+                    <select id="maxPlayers">
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4" selected>4</option>
+                        <option value="6">6</option>
+                        <option value="8">8</option>
+                        <option value="10">10</option>
+                    </select>
+                </div>
+                <button type="submit">Create Room</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // API endpoint
+        const API_BASE_URL = 'http://localhost:8000/api';
+        
+        // DOM elements
+        const usernameEl = document.getElementById('username');
+        const userBalanceEl = document.getElementById('userBalance');
+        const createRoomBtn = document.getElementById('createRoomBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const createRoomModal = document.getElementById('createRoomModal');
+        const createRoomForm = document.getElementById('createRoomForm');
+        const closeModalBtn = document.querySelector('.close');
+        const myRoomsList = document.getElementById('myRoomsList');
+        const allRoomsList = document.getElementById('allRoomsList');
+        const roomCodeInput = document.getElementById('roomCodeInput');
+        const joinRoomBtn = document.getElementById('joinRoomBtn');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        // State
+        let userData = null;
+        
+        // Check if user is logged in
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            initPage();
+        };
+        
+        // Initialize the page
+        async function initPage() {
+            try {
+                // Get user info
+                userData = await getUserInfo();
+                if (userData) {
+                    usernameEl.textContent = userData.username;
+                    userBalanceEl.textContent = `Balance: ${userData.balance.toFixed(2)}`;
+                } else {
+                    // Redirect to login if user info cannot be retrieved
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                // Load rooms
+                await loadMyRooms();
+                await loadAllRooms();
+                
+                // Set up refresh interval
+                setInterval(async () => {
+                    if (document.getElementById('myRoomsContent').classList.contains('active')) {
+                        await loadMyRooms();
+                    } else {
+                        await loadAllRooms();
+                    }
+                }, 10000); // Refresh every 10 seconds
+                
+            } catch (error) {
+                console.error('Error initializing page:', error);
+                alert('Failed to load page. Please try again later.');
+            }
+        }
+        
+        // Fetch with authentication
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            
+            if (!options.headers) {
+                options.headers = {};
+            }
+            
+            if (token) {
+                options.headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            try {
+                const response = await fetch(url, options);
+                
+                if (response.status === 401) {
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    throw new Error('Session expired. Please login again.');
+                }
+                
+                return response;
+            } catch (error) {
+                console.error(`Error fetching ${url}:`, error);
+                throw error;
+            }
+        }
+        
+        // Get user info
+        async function getUserInfo() {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/user/me`);
+                if (!response.ok) {
+                    throw new Error('Failed to get user info');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('Error getting user info:', error);
+                return null;
+            }
+        }
+        
+        // Load my rooms
+        async function loadMyRooms() {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/room/rooms/my`);
+                if (!response.ok) {
+                    throw new Error('Failed to load your rooms');
+                }
+                
+                const rooms = await response.json();
+                
+                if (rooms.length === 0) {
+                    myRoomsList.innerHTML = `
+                        <div class="no-rooms-message">
+                            You haven't joined any rooms yet. Create a new room or join an existing one.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                myRoomsList.innerHTML = '';
+                
+                rooms.forEach(room => {
+                    const roomCard = createRoomCard(room, true);
+                    myRoomsList.appendChild(roomCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading my rooms:', error);
+                myRoomsList.innerHTML = `
+                    <div class="no-rooms-message">
+                        Error loading rooms. Please try again.
+                    </div>
+                `;
+            }
+        }
+        
+        // Load all active rooms
+        async function loadAllRooms() {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/room/rooms/active`);
+                if (!response.ok) {
+                    throw new Error('Failed to load active rooms');
+                }
+                
+                const rooms = await response.json();
+                
+                if (rooms.length === 0) {
+                    allRoomsList.innerHTML = `
+                        <div class="no-rooms-message">
+                            No active rooms found. Create a new room to get started.
+                        </div>
+                    `;
+                    return;
+                }
+                
+                allRoomsList.innerHTML = '';
+                
+                rooms.forEach(room => {
+                    // Check if user is already in this room
+                    const isUserInRoom = room.players.some(player => player.id === userData.id);
+                    const roomCard = createRoomCard(room, isUserInRoom);
+                    allRoomsList.appendChild(roomCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading all rooms:', error);
+                allRoomsList.innerHTML = `
+                    <div class="no-rooms-message">
+                        Error loading rooms. Please try again.
+                    </div>
+                `;
+            }
+        }
+        
+        // Create a room card element
+        function createRoomCard(room, isUserInRoom) {
+            const div = document.createElement('div');
+            div.className = 'room-card';
+            
+            // Format the date
+            const createdDate = new Date(room.created_at);
+            const dateString = createdDate.toLocaleString();
+            
+            div.innerHTML = `
+                <div class="room-name">${room.name}</div>
+                <div class="room-details">
+                    <div>Room Code: <strong>${room.code}</strong></div>
+                    <div>Created: ${dateString}</div>
+                    <div>Owner: ${room.owner_username}</div>
+                    <div>Players: ${room.players.length}/${room.max_players}</div>
+                </div>
+                <div class="room-players">
+                    <div>Players:</div>
+                    <div class="player-list">
+                        ${room.players.map(player => `
+                            <div class="player-item">${player.username}</div>
+                        `).join('')}
+                    </div>
+                </div>
+                <div class="room-actions">
+                    ${isUserInRoom ? 
+                        `<button class="join-btn" onclick="enterRoom('${room.code}')">Enter Room</button>` : 
+                        `<button class="join-btn" onclick="joinRoom('${room.code}')">Join Room</button>`
+                    }
+                </div>
+            `;
+            
+            return div;
+        }
+        
+        // Join a room
+        async function joinRoom(roomCode) {
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/room/rooms/join`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        room_code: roomCode
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to join room');
+                }
+                
+                // Redirect to the game page for this room
+                enterRoom(roomCode);
+                
+            } catch (error) {
+                console.error('Error joining room:', error);
+                alert(error.message || 'Failed to join room. Please try again.');
+            }
+        }
+        
+        // Enter a room (redirect to game page)
+        function enterRoom(roomCode) {
+            window.location.href = `/game.html?room=${roomCode}`;
+        }
+        
+        // Create a new room
+        async function createRoom(event) {
+            event.preventDefault();
+            
+            const roomName = document.getElementById('roomName').value;
+            const maxPlayers = parseInt(document.getElementById('maxPlayers').value);
+            
+            if (!roomName) {
+                alert('Please enter a room name');
+                return;
+            }
+            
+            try {
+                const response = await fetchWithAuth(`${API_BASE_URL}/room/rooms`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: roomName,
+                        max_players: maxPlayers
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.detail || 'Failed to create room');
+                }
+                
+                const roomData = await response.json();
+                
+                // Close modal and refresh rooms
+                createRoomModal.style.display = 'none';
+                document.getElementById('roomName').value = '';
+                
+                // Redirect to the game page for this room
+                enterRoom(roomData.code);
+                
+            } catch (error) {
+                console.error('Error creating room:', error);
+                alert(error.message || 'Failed to create room. Please try again.');
+            }
+        }
+        
+        // Join room by code from input
+        async function joinRoomByCode() {
+            const roomCode = roomCodeInput.value.trim();
+            
+            if (!roomCode) {
+                alert('Please enter a room code');
+                return;
+            }
+            
+            await joinRoom(roomCode);
+        }
+        
+        // Event listeners
+        createRoomBtn.addEventListener('click', () => {
+            createRoomModal.style.display = 'block';
+        });
+        
+        closeModalBtn.addEventListener('click', () => {
+            createRoomModal.style.display = 'none';
+        });
+        
+        window.addEventListener('click', (event) => {
+            if (event.target === createRoomModal) {
+                createRoomModal.style.display = 'none';
+            }
+        });
+        
+        createRoomForm.addEventListener('submit', createRoom);
+        
+        joinRoomBtn.addEventListener('click', joinRoomByCode);
+        
+        // Tab switching
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                tabs.forEach(t => t.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                const tabName = tab.dataset.tab;
+                document.getElementById(`${tabName}Content`).classList.add('active');
+                
+                // Refresh content based on active tab
+                if (tabName === 'myRooms') {
+                    loadMyRooms();
+                } else {
+                    loadAllRooms();
+                }
+            });
+        });
+        
+        logoutBtn.addEventListener('click', () => {
+            localStorage.removeItem('token');
+            window.location.href = '/login.html';
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Langur Burja (Jhandi Munda)</title>
+    <link rel="icon" href="data:,">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+        #username {
+            font-weight: bold;
+            font-size: 18px;
+        }
+        #userBalance {
+            font-size: 14px;
+        }
+        #logoutBtn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #logoutBtn:hover {
+            background-color: #d32f2f;
+        }
+        .game-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .dice-container {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .die {
+            width: 60px;
+            height: 60px;
+            margin: 5px;
+            border: 2px solid #333;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 24px;
+            background-color: white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .die:hover {
+            transform: scale(1.1);
+        }
+        .betting-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .betting-tile {
+            position: relative;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background-color: #f9f9f9;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .betting-tile:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .betting-tile.selected {
+            border-color: #2196F3;
+            background-color: #e3f2fd;
+        }
+        .symbol-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        .symbol-name {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .bet-input {
+            width: 80px;
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            text-align: center;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .roll-btn {
+            background-color: #ff9800;
+        }
+        .roll-btn:hover {
+            background-color: #f57c00;
+        }
+        .new-game-btn {
+            background-color: #2196F3;
+        }
+        .new-game-btn:hover {
+            background-color: #0b7dda;
+        }
+        .bet-btn {
+            background-color: #9c27b0;
+        }
+        .bet-btn:hover {
+            background-color: #7b1fa2;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .win {
+            color: green;
+            font-weight: bold;
+        }
+        .lose {
+            color: red;
+        }
+        .counts {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .count-item {
+            text-align: center;
+            padding: 5px 10px;
+            background-color: #eee;
+            border-radius: 4px;
+            margin: 5px;
+            min-width: 80px;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .loading:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60% { content: '...'; }
+            80%, 100% { content: ''; }
+        }
+        .dice-animation {
+            animation: roll 0.5s ease;
+        }
+        @keyframes roll {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .bet-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #e8f5e9;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+        .bets-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .bet-chip {
+            background-color: #2196F3;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        .multi-bet-results {
+            margin-top: 15px;
+        }
+        .multi-bet-result-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .multi-bet-result-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="user-header">
+        <div class="user-info">
+            <span id="username">Loading...</span>
+            <span id="userBalance">Balance: Loading...</span>
+        </div>
+        <button id="logoutBtn">Logout</button>
+    </div>
+
+    <h1>Langur Burja (Jhandi Munda)</h1>
+    
+    <div class="game-container">
+        <h2>Game Dashboard</h2>
+        <p>Game ID: <span id="gameId">Not started</span></p>
+        
+        <div class="dice-container" id="diceContainer">
+            <!-- Dice will be dynamically added here -->
+        </div>
+        
+        <div class="betting-board" id="bettingBoard">
+            <!-- Betting tiles will be added here -->
+        </div>
+        
+        <div class="bet-summary" id="betSummary">
+            <div>
+                <span>Total Bet: <strong id="totalBetAmount">0.00</strong></span>
+            </div>
+            <div class="bets-container" id="betsContainer">
+                <!-- Active bets will be shown here -->
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="rollDiceBtn" class="roll-btn">Roll Dice</button>
+            <button id="placeBetBtn" class="bet-btn">Place Bets</button>
+            <button id="newGameBtn" class="new-game-btn">New Game</button>
+        </div>
+        
+        <div class="loading" id="loading">Rolling dice</div>
+        
+        <div class="results" id="results" style="display: none;">
+            <h3>Results</h3>
+            <div id="betResult"></div>
+            <div class="counts" id="symbolCounts">
+                <!-- Symbol counts will be added here -->
+            </div>
+            <div class="multi-bet-results" id="multiBetResults">
+                <!-- Multiple bet results will be shown here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API endpoint
+        const API_BASE_URL = 'http://localhost:8000/api';
+        
+        // Game state
+        let gameState = {
+            gameId: null,
+            userBalance: 0,
+            bets: {}  // Will store symbol -> amount mappings
+        };
+        
+        // Symbol emojis/icons for visual representation
+        const symbolIcons = {
+            'Heart': '❤️',
+            'Spade': '♠️',
+            'Diamond': '♦️',
+            'Club': '♣️',
+            'Flag': '🚩',
+            'Face': '👑'
+        };
+        
+        // DOM elements
+        const gameIdEl = document.getElementById('gameId');
+        const diceContainerEl = document.getElementById('diceContainer');
+        const bettingBoardEl = document.getElementById('bettingBoard');
+        const betSummaryEl = document.getElementById('betSummary');
+        const totalBetAmountEl = document.getElementById('totalBetAmount');
+        const betsContainerEl = document.getElementById('betsContainer');
+        const placeBetBtn = document.getElementById('placeBetBtn');
+        const rollDiceBtn = document.getElementById('rollDiceBtn');
+        const newGameBtn = document.getElementById('newGameBtn');
+        const loadingEl = document.getElementById('loading');
+        const resultsEl = document.getElementById('results');
+        const betResultEl = document.getElementById('betResult');
+        const symbolCountsEl = document.getElementById('symbolCounts');
+        const multiBetResultsEl = document.getElementById('multiBetResults');
+        const logoutBtn = document.getElementById('logoutBtn');
+        
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login.html';
+        }
+        
+        // First, check if user is logged in
+        window.onload = function() {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                // Redirect to login page if no token is found
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            // If token exists, proceed with game initialization
+            initGame();
+        }
+        
+        // Fetch with authentication
+        async function fetchWithAuth(url, options = {}) {
+            const token = localStorage.getItem('token');
+            
+            // Set default headers if not provided
+            if (!options.headers) {
+                options.headers = {};
+            }
+            
+            // Add Authorization header with token
+            if (token) {
+                options.headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            try {
+                // Make the API call
+                const response = await fetch(url, options);
+                
+                // Handle 401 Unauthorized (token expired or invalid)
+                if (response.status === 401) {
+                    console.error("Authentication failed (401)");
+                    localStorage.removeItem('token');
+                    window.location.href = '/login.html';
+                    throw new Error('Session expired. Please login again.');
+                } else if (response.status === 404) {
+                    console.error(`Endpoint not found (404): ${url}`);
+                    // Don't redirect on 404, just report the error
+                }
+                
+                return response;
+            } catch (error) {
+                console.error(`Network error fetching ${url}:`, error);
+                throw error;
+            }
+        }
+        
+        // Get user info
+        async function getUserInfo() {
+            try {
+                console.log("Attempting to get user info...");
+                
+                // Try the debug endpoint first
+                try {
+                    const debugResponse = await fetchWithAuth(`${API_BASE_URL}/debug/me`);
+                    if (debugResponse.ok) {
+                        console.log("Debug auth endpoint working, trying user endpoint");
+                    } else {
+                        console.error("Debug auth endpoint failed:", await debugResponse.text());
+                    }
+                } catch (debugError) {
+                    console.error("Debug auth check failed:", debugError);
+                }
+                
+                // Now try the user endpoint
+                const response = await fetchWithAuth(`${API_BASE_URL}/user/me`);
+                if (!response.ok) {
+                    console.error("User endpoint failed with status:", response.status);
+                    const errorText = await response.text();
+                    console.error("Error response:", errorText);
+                    throw new Error('Failed to get user info');
+                }
+                
+                const userData = await response.json();
+                console.log("User data retrieved:", userData);
+                gameState.userBalance = userData.balance;
+                return userData;
+            } catch (error) {
+                console.error('Error getting user info:', error);
+                return null;
+            }
+        }
+        
+        // Initialize the game
+        async function initGame() {
+            try {
+                // First, get user info
+                const userData = await getUserInfo();
+                if (userData) {
+                    document.getElementById('username').textContent = userData.username;
+                    document.getElementById('userBalance').textContent = `Balance: ${userData.balance.toFixed(2)}`;
+                } else {
+                    // Fallback if user info cannot be retrieved
+                    console.warn("Could not retrieve user info, using guest mode");
+                    document.getElementById('username').textContent = "Guest User";
+                    document.getElementById('userBalance').textContent = "Balance: 100.00";
+                }
+                
+                // Fetch available symbols
+                const symbolsResponse = await fetchWithAuth(`${API_BASE_URL}/symbols`);
+                if (!symbolsResponse.ok) {
+                    throw new Error("Failed to get game symbols");
+                }
+                
+                const symbolsData = await symbolsResponse.json();
+                
+                // Create betting board
+                createBettingBoard(symbolsData.symbols);
+                
+                // Start a new game
+                await startNewGame();
+                
+            } catch (error) {
+                console.error('Error initializing game:', error);
+                alert('Failed to initialize game. Please check the console for details.');
+            }
+        }
+        
+        // Create the betting board
+        function createBettingBoard(symbols) {
+            bettingBoardEl.innerHTML = '';
+            
+            symbols.forEach(symbol => {
+                const tile = document.createElement('div');
+                tile.classList.add('betting-tile');
+                tile.dataset.symbol = symbol;
+                
+                tile.innerHTML = `
+                    <div class="symbol-icon">${symbolIcons[symbol] || symbol}</div>
+                    <div class="symbol-name">${symbol}</div>
+                    <input type="number" class="bet-input" placeholder="Bet" min="1" value="0" id="bet-${symbol}">
+                `;
+                
+                tile.addEventListener('click', () => toggleBettingTile(symbol));
+                
+                bettingBoardEl.appendChild(tile);
+            });
+            
+            // Add input event listeners to update bets
+            document.querySelectorAll('.bet-input').forEach(input => {
+                input.addEventListener('input', updateBetSummary);
+                input.addEventListener('click', (e) => e.stopPropagation());
+            });
+        }
+        
+        // Toggle selection of a betting tile
+        function toggleBettingTile(symbol) {
+            const tile = document.querySelector(`.betting-tile[data-symbol="${symbol}"]`);
+            const input = document.getElementById(`bet-${symbol}`);
+            
+            if (tile.classList.contains('selected')) {
+                // Deselect
+                tile.classList.remove('selected');
+                input.value = 0;
+            } else {
+                // Select
+                tile.classList.add('selected');
+                if (parseFloat(input.value) === 0) {
+                    input.value = 10; // Default bet amount
+                }
+            }
+            
+            updateBetSummary();
+        }
+        
+        // Update bet summary
+        function updateBetSummary() {
+            gameState.bets = {};
+            let totalBet = 0;
+            
+            document.querySelectorAll('.betting-tile').forEach(tile => {
+                const symbol = tile.dataset.symbol;
+                const input = document.getElementById(`bet-${symbol}`);
+                const amount = parseFloat(input.value) || 0;
+                
+                if (amount > 0) {
+                    gameState.bets[symbol] = amount;
+                    totalBet += amount;
+                    tile.classList.add('selected');
+                } else {
+                    tile.classList.remove('selected');
+                }
+            });
+            
+            // Update total bet amount
+            totalBetAmountEl.textContent = totalBet.toFixed(2);
+            
+            // Update bet chips display
+            betsContainerEl.innerHTML = '';
+            for (const [symbol, amount] of Object.entries(gameState.bets)) {
+                const chip = document.createElement('div');
+                chip.classList.add('bet-chip');
+                chip.textContent = `${symbolIcons[symbol] || symbol} ${amount.toFixed(2)}`;
+                betsContainerEl.appendChild(chip);
+            }
+            
+            // Enable/disable bet button
+            placeBetBtn.disabled = totalBet === 0;
+        }
+        
+        // Start a new game
+        async function startNewGame() {
+            try {
+                showLoading();
+                
+                const response = await fetchWithAuth(`${API_BASE_URL}/games`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.detail || 'Failed to start game');
+                }
+                
+                const data = await response.json();
+                gameState.gameId = data.game_id;
+                gameIdEl.textContent = data.game_id;
+                
+                // Update UI with initial dice roll
+                updateDiceDisplay(data.dice_results);
+                updateSymbolCounts(data.symbol_counts);
+                
+                // Reset UI state
+                resetBets();
+                resultsEl.style.display = 'none';
+                
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                console.error('Error starting new game:', error);
+                alert('Failed to start a new game. Please try again.');
+            }
+        }
+        
+        // Roll the dice
+        async function rollDice() {
+            if (!gameState.gameId) {
+                alert('Please start a new game first.');
+                return;
+            }
+            
+            try {
+                showLoading();
+                
+                const response = await fetchWithAuth(`${API_BASE_URL}/games/${gameState.gameId}/roll`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({})
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                // Update UI
+                updateDiceDisplay(data.dice_results);
+                updateSymbolCounts(data.symbol_counts);
+                resultsEl.style.display = 'block';
+                betResultEl.innerHTML = '<p>Dice rolled!</p>';
+                multiBetResultsEl.innerHTML = '';
+                
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                console.error('Error rolling dice:', error);
+                alert('Failed to roll the dice. Please try again.');
+            }
+        }
+        
+        // Place multiple bets
+        async function placeMultipleBets() {
+            if (!gameState.gameId) {
+                alert('Please start a new game first.');
+                return;
+            }
+            
+            const bets = gameState.bets;
+            if (Object.keys(bets).length === 0) {
+                alert('Please place at least one bet.');
+                return;
+            }
+            
+            const totalBet = Object.values(bets).reduce((sum, amount) => sum + amount, 0);
+            if (totalBet > gameState.userBalance) {
+                alert('Insufficient balance.');
+                return;
+            }
+            
+            try {
+                showLoading();
+                
+                const response = await fetchWithAuth(`${API_BASE_URL}/games/${gameState.gameId}/multibet`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        bets: bets
+                    })
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.detail || 'Failed to place bets');
+                }
+                
+                const data = await response.json();
+                
+                // Update user balance
+                gameState.userBalance = gameState.userBalance - totalBet + data.total_payout;
+                document.getElementById('userBalance').textContent = `Balance: ${gameState.userBalance.toFixed(2)}`;
+                
+                // Update UI with dice roll results
+                updateDiceDisplay(data.dice_results);
+                updateSymbolCounts(data.symbol_counts);
+                
+                // Show results
+                resultsEl.style.display = 'block';
+                
+                if (data.total_win) {
+                    betResultEl.innerHTML = `
+                        <p class="win">You won! Total payout: ${data.total_payout.toFixed(2)}</p>
+                    `;
+                } else {
+                    betResultEl.innerHTML = `
+                        <p class="lose">Sorry, you didn't win this time.</p>
+                    `;
+                }
+                
+                // Show detailed results for each bet
+                multiBetResultsEl.innerHTML = '<h4>Bet Details</h4>';
+                
+                for (const [symbol, result] of Object.entries(data.bets)) {
+                    const resultItem = document.createElement('div');
+                    resultItem.classList.add('multi-bet-result-item');
+                    
+                    if (result.win) {
+                        resultItem.innerHTML = `
+                            <div>${symbolIcons[symbol] || symbol} ${symbol}: Bet ${result.bet_amount.toFixed(2)}</div>
+                            <div class="win">Won ${result.payout.toFixed(2)} (${result.symbol_count}x)</div>
+                        `;
+                    } else {
+                        resultItem.innerHTML = `
+                            <div>${symbolIcons[symbol] || symbol} ${symbol}: Bet ${result.bet_amount.toFixed(2)}</div>
+                            <div class="lose">Lost (0x)</div>
+                        `;
+                    }
+                    
+                    multiBetResultsEl.appendChild(resultItem);
+                }
+                
+                hideLoading();
+            } catch (error) {
+                hideLoading();
+                console.error('Error placing bets:', error);
+                alert('Failed to place bets. Please try again.');
+            }
+        }
+        
+        // Reset bets
+        function resetBets() {
+            gameState.bets = {};
+            
+            document.querySelectorAll('.betting-tile').forEach(tile => {
+                tile.classList.remove('selected');
+                const symbol = tile.dataset.symbol;
+                document.getElementById(`bet-${symbol}`).value = 0;
+            });
+            
+            updateBetSummary();
+        }
+        
+        // Update dice display
+        function updateDiceDisplay(diceResults) {
+            diceContainerEl.innerHTML = '';
+            
+            diceResults.forEach(symbol => {
+                const dieEl = document.createElement('div');
+                dieEl.classList.add('die');
+                dieEl.classList.add('dice-animation');
+                dieEl.innerHTML = symbolIcons[symbol] || symbol;
+                diceContainerEl.appendChild(dieEl);
+                
+                // Remove animation class after animation completes
+                setTimeout(() => {
+                    dieEl.classList.remove('dice-animation');
+                }, 500);
+            });
+        }
+        
+        // Update symbol counts
+        function updateSymbolCounts(symbolCounts) {
+            symbolCountsEl.innerHTML = '';
+            
+            for (const [symbol, count] of Object.entries(symbolCounts)) {
+                const countItem = document.createElement('div');
+                countItem.classList.add('count-item');
+                countItem.innerHTML = `${symbolIcons[symbol] || symbol} ${symbol}: <strong>${count}</strong>`;
+                symbolCountsEl.appendChild(countItem);
+            }
+        }
+        
+        // Show loading indicator
+        function showLoading() {
+            loadingEl.style.display = 'block';
+        }
+        
+        // Hide loading indicator
+        function hideLoading() {
+            loadingEl.style.display = 'none';
+        }
+        
+        // Event listeners
+        newGameBtn.addEventListener('click', startNewGame);
+        rollDiceBtn.addEventListener('click', rollDice);
+        placeBetBtn.addEventListener('click', placeMultipleBets);
+        logoutBtn.addEventListener('click', logout);
+    </script>
+</body>
+</html>
